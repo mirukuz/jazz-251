@@ -1,6 +1,6 @@
-import { createContext, useContext, useReducer, useEffect, ReactNode } from 'react'
+import { createContext, useContext, useReducer, ReactNode } from 'react'
 import type { UserProgress, LevelNumber, AppView, Question } from '../types'
-import { getProgress, recordAnswer } from '../services/progressService'
+import { getProgress, saveProgress, recordAnswer } from '../services/progressService'
 import { recordKeyAnswer } from '../services/statsService'
 import { generateQuestion } from '../services/questionService'
 
@@ -33,14 +33,20 @@ function reducer(state: AppState, action: AppAction): AppState {
       return { ...state, progress: action.progress }
     case 'SET_VIEW':
       return { ...state, view: action.view }
-    case 'SET_LEVEL':
-      return { ...state, progress: { ...state.progress, currentLevel: action.level }, currentQuestion: nextQ(action.level), showFeedback: false, lastAnswerCorrect: null }
+    case 'SET_LEVEL': {
+      const updated = { ...state.progress, currentLevel: action.level }
+      saveProgress(updated)
+      return { ...state, progress: updated, currentQuestion: nextQ(action.level), showFeedback: false, lastAnswerCorrect: null }
+    }
     case 'NEXT_QUESTION':
       return { ...state, currentQuestion: nextQ(state.progress.currentLevel), showFeedback: false, lastAnswerCorrect: null }
     case 'ANSWER':
       return { ...state, lastAnswerCorrect: action.correct, showFeedback: true }
-    case 'TOGGLE_PRESSURE_MODE':
-      return { ...state, progress: { ...state.progress, pressureMode: !state.progress.pressureMode } }
+    case 'TOGGLE_PRESSURE_MODE': {
+      const updated = { ...state.progress, pressureMode: !state.progress.pressureMode }
+      saveProgress(updated)
+      return { ...state, progress: updated }
+    }
     default:
       return state
   }
@@ -54,18 +60,19 @@ interface AppContextValue {
 
 const AppContext = createContext<AppContextValue | null>(null)
 
-export function AppProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(reducer, {
-    progress: getProgress(),
-    currentQuestion: null,
+function initialState(): AppState {
+  const progress = getProgress()
+  return {
+    progress,
+    currentQuestion: generateQuestion(progress.currentLevel),
     view: 'practice',
     lastAnswerCorrect: null,
     showFeedback: false,
-  })
+  }
+}
 
-  useEffect(() => {
-    dispatch({ type: 'LOAD_PROGRESS', progress: getProgress() })
-  }, [])
+export function AppProvider({ children }: { children: ReactNode }) {
+  const [state, dispatch] = useReducer(reducer, undefined, initialState)
 
   function submitAnswer(index: number) {
     const { currentQuestion, progress } = state
