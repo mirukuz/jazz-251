@@ -7,7 +7,6 @@ import { KeyboardVisual } from '../practice/KeyboardVisual'
 import { CountdownBar } from '../practice/CountdownBar'
 
 const TIMER_MS = 3000
-const FEEDBACK_MS = 1200
 
 export function PracticeScreen() {
   const { state, dispatch, submitAnswer } = useApp()
