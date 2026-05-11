@@ -6,7 +6,7 @@ import { AnswerOptions } from '../practice/AnswerOptions'
 import { KeyboardVisual } from '../practice/KeyboardVisual'
 import { CountdownBar } from '../practice/CountdownBar'
 
-const LEVEL_TIME_MS: Record<number, number> = { 1: 3000, 2: 3000, 3: 4000, 4: 2000 }
+const TIMER_MS = 3000
 const FEEDBACK_MS = 1200
 
 export function PracticeScreen() {
@@ -16,8 +16,7 @@ export function PracticeScreen() {
   const [timerActive, setTimerActive] = useState(false)
   const [kbHighlights, setKbHighlights] = useState<string[]>([])
 
-  const level = progress.currentLevel
-  const durationMs = LEVEL_TIME_MS[level] ?? 3000
+  const durationMs = TIMER_MS
 
   const handleExpire = useCallback(() => {
     if (state.showFeedback) return
@@ -75,8 +74,6 @@ export function PracticeScreen() {
     return <div className="flex-1 flex items-center justify-center text-gray-500">加载中...</div>
   }
 
-  const stat = progress.levelStats[level]
-
   return (
     <main
       className="flex-1 flex flex-col items-center justify-between p-4 gap-4 overflow-auto transition-colors duration-150"
@@ -95,7 +92,7 @@ export function PracticeScreen() {
       {state.showFeedback && (
         <p className={`text-sm font-semibold ${state.lastAnswerCorrect ? 'text-green-400' : 'text-red-400'}`}>
           {state.lastAnswerCorrect
-            ? `✓ 正确！连击 ${stat.streak}`
+            ? `✓ 正确！连击 ${progress.streak}`
             : `✗ 正确答案：${currentQuestion.options[currentQuestion.correctIndex]}`}
         </p>
       )}

@@ -1,19 +1,9 @@
-import type { UserProgress, LevelNumber, LevelStat } from '../types'
+import type { UserProgress } from '../types'
 
 const STORAGE_KEY = 'jazz_trainer_progress'
 
-function emptyLevelStat(): LevelStat {
-  return { totalAttempts: 0, correct: 0, streak: 0, recentResults: [] }
-}
-
 export function getDefaultProgress(): UserProgress {
-  return {
-    userId: 'local',
-    currentLevel: 1,
-    unlockedLevels: [1],
-    levelStats: { 1: emptyLevelStat(), 2: emptyLevelStat(), 3: emptyLevelStat() },
-    pressureMode: false,
-  }
+  return { userId: 'local', streak: 0, recentResults: [], pressureMode: false }
 }
 
 export function getProgress(): UserProgress {
@@ -34,29 +24,12 @@ export function calculateAccuracy(results: boolean[]): number {
   return Math.round((results.filter(Boolean).length / results.length) * 100)
 }
 
-export function shouldUnlockNextLevel(recentResults: boolean[]): boolean {
-  if (recentResults.length < 10) return false
-  return calculateAccuracy(recentResults) >= 80
-}
-
-export function recordAnswer(progress: UserProgress, level: LevelNumber, correct: boolean): UserProgress {
-  const stat = progress.levelStats[level]
-  const recentResults = [...stat.recentResults, correct].slice(-20)
-  const newStat: LevelStat = {
-    totalAttempts: stat.totalAttempts + 1,
-    correct: stat.correct + (correct ? 1 : 0),
-    streak: correct ? stat.streak + 1 : 0,
-    recentResults,
-  }
+export function recordAnswer(progress: UserProgress, correct: boolean): UserProgress {
+  const recentResults = [...progress.recentResults, correct].slice(-20)
   const updated: UserProgress = {
     ...progress,
-    levelStats: { ...progress.levelStats, [level]: newStat },
-  }
-  if (shouldUnlockNextLevel(recentResults) && level < 3) {
-    const next = (level + 1) as LevelNumber
-    if (!updated.unlockedLevels.includes(next)) {
-      updated.unlockedLevels = [...updated.unlockedLevels, next]
-    }
+    streak: correct ? progress.streak + 1 : 0,
+    recentResults,
   }
   saveProgress(updated)
   return updated
