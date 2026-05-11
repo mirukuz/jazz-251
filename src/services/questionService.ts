@@ -25,18 +25,12 @@ function makeOptions(correct: string, distractors: string[]): { options: string[
 function level1(key: KeyName): Question {
   const info = KEY_INFO[key]
   const { options, correctIndex } = makeOptions(key, otherKeys(key, 3))
-  const variant = Math.floor(Math.random() * 3) as 0 | 1 | 2
-  const prompts: [string, string[]] [] = [
-    [`${info.ii} 是哪个大调的 ii 级？`,  [info.iiRoot]],
-    [`${info.V} 是哪个大调的 V 级？`,    [info.vRoot]],
-    [`${info.I} 是哪个大调？`,            [key]],
-  ]
-  const [prompt, highlightedKeys] = prompts[variant]
   return {
     id: crypto.randomUUID(), level: 1, key,
-    prompt, options, correctIndex,
+    prompt: `${info.V} 是哪个大调的 V 级？`,
+    options, correctIndex,
     distractorTypes: ['key-signature', 'scale-degree', 'key-signature'],
-    highlightedKeys,
+    highlightedKeys: [info.vRoot],
   }
 }
 

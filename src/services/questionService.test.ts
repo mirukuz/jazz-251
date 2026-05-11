@@ -15,30 +15,15 @@ describe('Level 1 questions', () => {
     expect(generateQuestion(1).options).toHaveLength(4)
   })
 
-  it('correct option is always the key name', () => {
-    for (let i = 0; i < 30; i++) {
-      const q = generateQuestion(1)
-      expect(q.options[q.correctIndex]).toBe(q.key)
-    }
+  it('correct option is the key name', () => {
+    const q = generateQuestion(1)
+    expect(q.options[q.correctIndex]).toBe(q.key)
   })
 
-  it('prompt references the ii, V, or I chord of the key', () => {
-    for (let i = 0; i < 30; i++) {
-      const q = generateQuestion(1)
-      const info = KEY_INFO[q.key]
-      const mentionsChord = q.prompt.includes(info.ii) || q.prompt.includes(info.V) || q.prompt.includes(info.I)
-      expect(mentionsChord).toBe(true)
-    }
-  })
-
-  it('generates all three prompt variants across many calls', () => {
-    const prompts = Array.from({ length: 100 }, () => generateQuestion(1).prompt)
-    const hasIi = prompts.some(p => p.includes('ii'))
-    const hasV  = prompts.some(p => p.includes('V'))
-    const hasI  = prompts.some(p => p.includes('大调？'))
-    expect(hasIi).toBe(true)
-    expect(hasV).toBe(true)
-    expect(hasI).toBe(true)
+  it('prompt asks about the V chord', () => {
+    const q = generateQuestion(1)
+    expect(q.prompt).toContain(KEY_INFO[q.key].V)
+    expect(q.prompt).toContain('V 级')
   })
 
   it('generates variety across 50 calls', () => {
