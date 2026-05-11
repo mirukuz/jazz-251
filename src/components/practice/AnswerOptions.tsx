@@ -1,4 +1,4 @@
-const HOTKEYS = ['1', '2', '3', '4']
+const HOTKEYS = ['A', 'B', 'C', 'D']
 
 interface Props {
   options: string[]

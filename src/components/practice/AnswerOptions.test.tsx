@@ -7,7 +7,7 @@ const opts = ['C', 'Db', 'D', 'Eb']
 describe('AnswerOptions', () => {
   it('renders all options', () => {
     render(<AnswerOptions options={opts} onSelect={vi.fn()} selected={null} correctIndex={0} showResult={false} />)
-    opts.forEach(o => expect(screen.getByText(o)).toBeInTheDocument())
+    opts.forEach(o => expect(screen.getAllByText(o).length).toBeGreaterThan(0))
   })
 
   it('calls onSelect with index on click', () => {
