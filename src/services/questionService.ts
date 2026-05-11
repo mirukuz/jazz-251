@@ -34,41 +34,34 @@ function level1(key: KeyName): Question {
   }
 }
 
+const MODE_LABEL = { ii: 'Dorian', V: 'Mixolydian', I: 'Ionian' } as const
+type ScaleFn = 'ii' | 'V' | 'I'
+
 function level2(key: KeyName): Question {
   const info = KEY_INFO[key]
-  const correct = `${info.guideTones[0]} 和 ${info.guideTones[1]}`
-  const wrongs = otherKeys(key, 3).map(k => `${KEY_INFO[k].guideTones[0]} 和 ${KEY_INFO[k].guideTones[1]}`)
+  const fn = (['ii', 'V', 'I'] as ScaleFn[])[Math.floor(Math.random() * 3)]
+  const scaleKey: 'iiScale' | 'vScale' | 'iScale' =
+    fn === 'ii' ? 'iiScale' : fn === 'V' ? 'vScale' : 'iScale'
+  const correctNotes = info[scaleKey]
+  const correct = correctNotes.join(', ')
+  const wrongs = otherKeys(key, 3).map(k => KEY_INFO[k][scaleKey].join(', '))
   const { options, correctIndex } = makeOptions(correct, wrongs)
   return {
     id: crypto.randomUUID(), level: 2, key,
-    prompt: `${info.V} 的导音（3音和b7音）是？`,
+    prompt: `${key} 调的 ${fn} 级（${MODE_LABEL[fn]}）有哪些音？`,
     options, correctIndex,
-    distractorTypes: ['key-signature', 'scale-degree', 'key-signature'],
-    highlightedKeys: [...info.guideTones],
+    distractorTypes: ['key-signature', 'key-signature', 'key-signature'],
+    highlightedKeys: correctNotes,
   }
 }
 
 function level3(key: KeyName): Question {
   const info = KEY_INFO[key]
-  const correct = `${info.guideTones[0]} → ${info.iGuideTones[0]}`
-  const wrongs = otherKeys(key, 3).map(k => `${KEY_INFO[k].guideTones[0]} → ${KEY_INFO[k].iGuideTones[0]}`)
-  const { options, correctIndex } = makeOptions(correct, wrongs)
-  return {
-    id: crypto.randomUUID(), level: 3, key,
-    prompt: `${info.V} → ${info.I}，3音如何解决？`,
-    options, correctIndex,
-    distractorTypes: ['scale-degree', 'key-signature', 'scale-degree'],
-    highlightedKeys: [...info.guideTones, ...info.iGuideTones],
-  }
-}
-
-function level4(key: KeyName): Question {
-  const info = KEY_INFO[key]
   const correct = `${info.ii} → ${info.V} → ${info.I}`
   const wrongs = otherKeys(key, 3).map(k => `${KEY_INFO[k].ii} → ${KEY_INFO[k].V} → ${KEY_INFO[k].I}`)
   const { options, correctIndex } = makeOptions(correct, wrongs)
   return {
-    id: crypto.randomUUID(), level: 4, key,
+    id: crypto.randomUUID(), level: 3, key,
     prompt: `${key} 大调的 II-V-I 进行是？`,
     options, correctIndex,
     distractorTypes: ['key-signature', 'scale-degree', 'key-signature'],
@@ -82,6 +75,5 @@ export function generateQuestion(level: LevelNumber): Question {
     case 1: return level1(key)
     case 2: return level2(key)
     case 3: return level3(key)
-    case 4: return level4(key)
   }
 }

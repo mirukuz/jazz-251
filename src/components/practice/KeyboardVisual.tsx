@@ -7,6 +7,7 @@ const BLACK_KEY_POSITIONS: Record<string, number> = {
 }
 const ENHARMONIC: Record<string, string> = {
   'C#': 'Db', 'D#': 'Eb', 'Gb': 'F#', 'G#': 'Ab', 'A#': 'Bb',
+  'E#': 'F',  'B#': 'C',  'Cb': 'B',  'Fb': 'E',
 }
 
 function isHighlighted(note: string, highlighted: string[]): boolean {

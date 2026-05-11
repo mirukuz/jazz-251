@@ -1,5 +1,5 @@
 export type KeyName = 'C' | 'Db' | 'D' | 'Eb' | 'E' | 'F' | 'F#' | 'G' | 'Ab' | 'A' | 'Bb' | 'B'
-export type LevelNumber = 1 | 2 | 3 | 4
+export type LevelNumber = 1 | 2 | 3
 export type DistractorType = 'scale-degree' | 'key-signature'
 export type AppView = 'practice' | 'stats'
 

@@ -60,13 +60,36 @@ describe('Level 3 questions', () => {
   })
 })
 
-describe('Level 4 questions', () => {
+describe('Level 2 questions (scale tones)', () => {
   it('has 4 options', () => {
-    expect(generateQuestion(4).options).toHaveLength(4)
+    expect(generateQuestion(2).options).toHaveLength(4)
+  })
+
+  it('correct option contains 7 comma-separated notes', () => {
+    const q = generateQuestion(2)
+    const correct = q.options[q.correctIndex]
+    expect(correct.split(', ')).toHaveLength(7)
+  })
+
+  it('highlights 7 keys after answering', () => {
+    expect(generateQuestion(2).highlightedKeys).toHaveLength(7)
+  })
+
+  it('generates all three function variants across many calls', () => {
+    const prompts = Array.from({ length: 100 }, () => generateQuestion(2).prompt)
+    expect(prompts.some(p => p.includes('ii'))).toBe(true)
+    expect(prompts.some(p => p.includes('V'))).toBe(true)
+    expect(prompts.some(p => p.includes('I 级'))).toBe(true)
+  })
+})
+
+describe('Level 3 questions (II-V-I sprint)', () => {
+  it('has 4 options', () => {
+    expect(generateQuestion(3).options).toHaveLength(4)
   })
 
   it('correct option contains ii, V, and I chord names', () => {
-    const q = generateQuestion(4)
+    const q = generateQuestion(3)
     const correct = q.options[q.correctIndex]
     const info = KEY_INFO[q.key]
     expect(correct).toContain(info.ii)

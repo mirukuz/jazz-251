@@ -2,7 +2,7 @@ import type { LevelNumber, LevelStat } from '../../types'
 import { calculateAccuracy } from '../../services/progressService'
 
 const LABELS: Record<LevelNumber, string> = {
-  1: '① 调性识别', 2: '② V级导音', 3: '③ 声部连接', 4: '④ 五度圈冲刺',
+  1: '① 调性识别', 2: '② 音阶音', 3: '③ II-V-I 冲刺',
 }
 
 interface Props {

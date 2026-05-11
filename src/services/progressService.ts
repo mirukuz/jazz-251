@@ -11,7 +11,7 @@ export function getDefaultProgress(): UserProgress {
     userId: 'local',
     currentLevel: 1,
     unlockedLevels: [1],
-    levelStats: { 1: emptyLevelStat(), 2: emptyLevelStat(), 3: emptyLevelStat(), 4: emptyLevelStat() },
+    levelStats: { 1: emptyLevelStat(), 2: emptyLevelStat(), 3: emptyLevelStat() },
     pressureMode: false,
   }
 }
@@ -52,7 +52,7 @@ export function recordAnswer(progress: UserProgress, level: LevelNumber, correct
     ...progress,
     levelStats: { ...progress.levelStats, [level]: newStat },
   }
-  if (shouldUnlockNextLevel(recentResults) && level < 4) {
+  if (shouldUnlockNextLevel(recentResults) && level < 3) {
     const next = (level + 1) as LevelNumber
     if (!updated.unlockedLevels.includes(next)) {
       updated.unlockedLevels = [...updated.unlockedLevels, next]

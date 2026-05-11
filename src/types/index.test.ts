@@ -8,7 +8,7 @@ describe('UserProgress shape', () => {
       userId: 'local',
       currentLevel: 1,
       unlockedLevels: [1],
-      levelStats: { 1: stat, 2: stat, 3: stat, 4: stat },
+      levelStats: { 1: stat, 2: stat, 3: stat },
       pressureMode: false,
     }
     expect(p.userId).toBe('local')
