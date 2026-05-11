@@ -14,6 +14,7 @@ export function PracticeScreen() {
   const { currentQuestion, progress } = state
   const [selected, setSelected] = useState<number | null>(null)
   const [timerActive, setTimerActive] = useState(false)
+  const [kbHighlights, setKbHighlights] = useState<string[]>([])
 
   const level = progress.currentLevel
   const durationMs = LEVEL_TIME_MS[level] ?? 3000
@@ -38,10 +39,18 @@ export function PracticeScreen() {
   }, [currentQuestion?.id])
 
   useEffect(() => {
-    if (!state.showFeedback) return
+    if (!state.showFeedback) {
+      setKbHighlights([])
+      return
+    }
+    // Show highlights immediately when feedback starts
+    setKbHighlights(currentQuestion?.highlightedKeys ?? [])
     setTimerActive(false)
+    // Clear keyboard highlights 200ms before next question so the fade-out
+    // animation finishes before the new question text appears
+    const clearT = setTimeout(() => setKbHighlights([]), FEEDBACK_MS - 200)
     const t = setTimeout(() => dispatch({ type: 'NEXT_QUESTION' }), FEEDBACK_MS)
-    return () => clearTimeout(t)
+    return () => { clearTimeout(clearT); clearTimeout(t) }
   }, [state.showFeedback, dispatch])
 
   useEffect(() => {
@@ -92,7 +101,7 @@ export function PracticeScreen() {
       )}
 
       <KeyboardVisual
-        highlightedKeys={state.showFeedback ? currentQuestion.highlightedKeys : []}
+        highlightedKeys={kbHighlights}
         onKeyClick={undefined}
       />
 
