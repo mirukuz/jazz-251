@@ -12,7 +12,7 @@ export function BottomTabs({ currentLevel, unlockedLevels, view, onSelectLevel, 
   return (
     <nav className="flex items-center border-t border-gray-700 bg-gray-900 shrink-0">
       {([1, 2, 3, 4] as LevelNumber[]).map(level => {
-        const unlocked = unlockedLevels.includes(level)
+        const unlocked = import.meta.env.DEV || unlockedLevels.includes(level)
         const active = level === currentLevel && view === 'practice'
         return (
           <button

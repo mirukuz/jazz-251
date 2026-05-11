@@ -17,7 +17,7 @@ export function Sidebar({ currentLevel, unlockedLevels, levelStats, onSelectLeve
   return (
     <aside className="w-44 shrink-0 flex flex-col py-4 gap-1 border-r border-gray-700 bg-gray-900">
       {([1, 2, 3, 4] as LevelNumber[]).map(level => {
-        const unlocked = unlockedLevels.includes(level)
+        const unlocked = import.meta.env.DEV || unlockedLevels.includes(level)
         const active = level === currentLevel
         return (
           <button
