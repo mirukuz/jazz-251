@@ -37,20 +37,26 @@ export function PracticeScreen() {
     }
   }, [currentQuestion?.id])
 
+  const next = () => dispatch({ type: 'NEXT_QUESTION' })
+
   useEffect(() => {
     if (!state.showFeedback) {
       setKbHighlights([])
       return
     }
-    // Show highlights immediately when feedback starts
     setKbHighlights(currentQuestion?.highlightedKeys ?? [])
     setTimerActive(false)
-    // Clear keyboard highlights 200ms before next question so the fade-out
-    // animation finishes before the new question text appears
-    const clearT = setTimeout(() => setKbHighlights([]), FEEDBACK_MS - 200)
-    const t = setTimeout(() => dispatch({ type: 'NEXT_QUESTION' }), FEEDBACK_MS)
-    return () => { clearTimeout(clearT); clearTimeout(t) }
-  }, [state.showFeedback, dispatch])
+  }, [state.showFeedback])
+
+  // Space / Enter advances to next question while feedback is showing
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (!state.showFeedback) return
+      if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); next() }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [state.showFeedback])
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -90,11 +96,19 @@ export function PracticeScreen() {
       />
 
       {state.showFeedback && (
-        <p className={`text-sm font-semibold ${state.lastAnswerCorrect ? 'text-green-400' : 'text-red-400'}`}>
-          {state.lastAnswerCorrect
-            ? `✓ 正确！连击 ${progress.streak}`
-            : `✗ 正确答案：${currentQuestion.options[currentQuestion.correctIndex]}`}
-        </p>
+        <div className="flex flex-col items-center gap-3 w-full">
+          <p className={`text-sm font-semibold ${state.lastAnswerCorrect ? 'text-green-400' : 'text-red-400'}`}>
+            {state.lastAnswerCorrect
+              ? `✓ 正确！连击 ${progress.streak}`
+              : `✗ 正确答案：${currentQuestion.options[currentQuestion.correctIndex]}`}
+          </p>
+          <button
+            onClick={next}
+            className="px-6 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-95 text-white text-sm font-semibold transition-all"
+          >
+            下一题 <span className="text-xs opacity-60 ml-1">Space</span>
+          </button>
+        </div>
       )}
 
       <KeyboardVisual
